@@ -9,6 +9,7 @@ import connectDB from "./config/db.js";
 
 // Import API routes
 import userRoutes from "./routes/api/userRoutes.js";
+import projectRoutes from "./routes/api/projectRoutes.js";
 
 // Initialize the Express application
 const app = express();
@@ -27,6 +28,9 @@ app.get("/", (req, res) => {
 
 // User API routes
 app.use("/api/users", userRoutes);
+
+// Project API routes
+app.use("/api/projects", projectRoutes);
 
 // Initialize the application
 const init = async () => {
