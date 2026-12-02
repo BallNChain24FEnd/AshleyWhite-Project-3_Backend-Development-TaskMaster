@@ -1,5 +1,6 @@
 import express from "express";
 import User from "../../models/User.js";
+import { signToken } from "../../utils/auth.js";
 
 const router = express.Router();
 
@@ -27,7 +28,6 @@ router.post("/register", async (req, res) => {
         }
 
         // Create a new user
-        // Password hashing is handled by the User model
         const user = await User.create({
             username,
             email,
@@ -61,6 +61,67 @@ router.post("/register", async (req, res) => {
 
         res.status(500).json({
             message: "Unable to register user."
+        });
+    }
+});
+
+// POST /api/users/login
+// Authenticate a registered user
+router.post("/login", async (req, res) => {
+    try {
+        const { email, password } = req.body;
+
+        // Validate required fields
+        if (
+            typeof email !== "string" ||
+            typeof password !== "string" ||
+            !email.trim() ||
+            !password ||
+            Buffer.byteLength(password, "utf8") > 72
+        ) {
+            return res.status(400).json({
+                message: "A valid email and password are required."
+            });
+        }
+
+        // Find the user by email
+        const user = await User.findOne({
+            email: email.trim().toLowerCase()
+        });
+
+        if (!user) {
+            return res.status(401).json({
+                message: "Invalid email or password."
+            });
+        }
+
+        // Compare the entered password with the stored hash
+        const correctPassword =
+            await user.isCorrectPassword(password);
+
+        if (!correctPassword) {
+            return res.status(401).json({
+                message: "Invalid email or password."
+            });
+        }
+
+        // Generate a signed JWT
+        const token = signToken(user);
+
+        // Return the token and safe user information
+        res.status(200).json({
+            message: "Login successful.",
+            token,
+            user: {
+                _id: user._id,
+                username: user.username,
+                email: user.email
+            }
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to log in."
         });
     }
 });
