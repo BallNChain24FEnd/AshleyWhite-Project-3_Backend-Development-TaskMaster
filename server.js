@@ -7,6 +7,9 @@ import express from "express";
 // Import the database connection
 import connectDB from "./config/db.js";
 
+// Import API routes
+import userRoutes from "./routes/api/userRoutes.js";
+
 // Initialize the Express application
 const app = express();
 
@@ -21,6 +24,9 @@ app.get("/", (req, res) => {
         message: "Welcome to the TaskMaster API!"
     });
 });
+
+// User API routes
+app.use("/api/users", userRoutes);
 
 // Initialize the application
 const init = async () => {
