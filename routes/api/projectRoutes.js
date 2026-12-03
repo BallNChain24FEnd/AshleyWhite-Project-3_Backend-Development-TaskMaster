@@ -1,5 +1,6 @@
 import express from "express";
 import Project from "../../models/Project.js";
+import Task from "../../models/Task.js";
 import { authMiddleware } from "../../utils/auth.js";
 import {
     verifyProjectOwnership
@@ -16,7 +17,6 @@ router.post("/", async (req, res) => {
     try {
         const { name, description } = req.body;
 
-        // Create a project owned by the authenticated user
         const project = await Project.create({
             name,
             description,
@@ -56,9 +56,65 @@ router.get("/", async (req, res) => {
 });
 
 // GET /api/projects/:id
-// Retrieve a specific project owned by the authenticated user
+// Retrieve a specific owned project
 router.get("/:id", verifyProjectOwnership, (req, res) => {
     res.status(200).json(req.project);
+});
+
+// PUT /api/projects/:id
+// Update a project owned by the authenticated user
+router.put("/:id", verifyProjectOwnership, async (req, res) => {
+    try {
+        const { name, description } = req.body;
+
+        // Update only permitted fields
+        if (name !== undefined) {
+            req.project.name = name;
+        }
+
+        if (description !== undefined) {
+            req.project.description = description;
+        }
+
+        // Save the updated project
+        const updatedProject = await req.project.save();
+
+        res.status(200).json(updatedProject);
+
+    } catch (error) {
+        if (error.name === "ValidationError") {
+            return res.status(400).json({
+                message: error.message
+            });
+        }
+
+        res.status(500).json({
+            message: "Unable to update project."
+        });
+    }
+});
+
+// DELETE /api/projects/:id
+// Delete an owned project and its associated tasks
+router.delete("/:id", verifyProjectOwnership, async (req, res) => {
+    try {
+        // Delete tasks associated with the project
+        await Task.deleteMany({
+            project: req.project._id
+        });
+
+        // Delete the project
+        await req.project.deleteOne();
+
+        res.status(200).json({
+            message: "Project deleted successfully."
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to delete project."
+        });
+    }
 });
 
 export default router;
