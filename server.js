@@ -10,6 +10,7 @@ import connectDB from "./config/db.js";
 // Import API routes
 import userRoutes from "./routes/api/userRoutes.js";
 import projectRoutes from "./routes/api/projectRoutes.js";
+import taskRoutes from "./routes/api/taskRoutes.js";
 
 // Initialize the Express application
 const app = express();
@@ -31,6 +32,9 @@ app.use("/api/users", userRoutes);
 
 // Project API routes
 app.use("/api/projects", projectRoutes);
+
+// Task API routes
+app.use("/api", taskRoutes);
 
 // Initialize the application
 const init = async () => {
